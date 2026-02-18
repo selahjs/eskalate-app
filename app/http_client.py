@@ -27,10 +27,12 @@ class Client:
             headers = {}
 
         if api:
-            if not self.oauth2_token or (
-                isinstance(self.oauth2_token, OAuth2Token) and self.oauth2_token.expired
-            ):
+            # BUG FIX: Ensure we refresh if it's NOT an OAuth2Token OR if it's expired
+            if not isinstance(self.oauth2_token, OAuth2Token) or self.oauth2_token.expired:
                 self.refresh_oauth2()
+
+            # Now we are guaranteed self.oauth2_token is a fresh OAuth2Token object
+            headers["Authorization"] = self.oauth2_token.as_header()
 
             if isinstance(self.oauth2_token, OAuth2Token):
                 headers["Authorization"] = self.oauth2_token.as_header()
